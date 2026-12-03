@@ -1,0 +1,6 @@
+{
+  "version": "v0.51.6",
+  "source_ref": "ba1f106ea4aa0748bd1480f67f3c888596f00576",
+  "since_sha": "846d68d4b62b0cc7cf8fba0e863316fa124a3ca9",
+  "changelog": "更新\n\n· 修复 HTTP/2 请求携带字面 Host 字段导致部分 CDN（如华为云 CloudWAF）返回 HTML 400 的问题；h2 的 authority 仅由 :authority 携带，网关内嵌的 Provider 网络组件现已删除多余的 Host 字段。\n· 同步更新全部 Provider 插件版本（provider-net 变更会改变所有模块字节）。"
+}

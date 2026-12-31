@@ -7,12 +7,21 @@ inputs:
 runs:
   using: composite
   steps:
-    - if: runner.os == 'macOS'
-      shell: bash
-      run: brew list llvm >/dev/null 2>&1 || brew install llvm
     - uses: dtolnay/rust-toolchain@stable
       with:
         toolchain: ${{ inputs.toolchain }}
+    # Obtain llvm-objcopy from the pinned Rust toolchain on both Macs.
+    # Homebrew may otherwise build LLVM and its dependencies from source on Intel.
+    - if: runner.os == 'macOS'
+      shell: bash
+      env:
+        RUSTUP_TOOLCHAIN: ${{ inputs.toolchain }}
+      run: |
+        rustup component add llvm-tools-preview
+        host="$(rustc -vV | awk '/^host:/ {print $2}')"
+        objcopy="$(rustc --print sysroot)/lib/rustlib/$host/bin/llvm-objcopy"
+        test -x "$objcopy"
+        echo "LLVM_OBJCOPY=$objcopy" >> "$GITHUB_ENV"
     - uses: Swatinem/rust-cache@v2
       with:
         workspaces: runtime/provider-wasi
